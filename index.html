@@ -2,936 +2,678 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Threads 投稿案ストック | えん</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans JP -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-          },
-          colors: {
-            canvas: '#F9F9F8',
-            surface: '#FFFFFF',
-            ink: '#1C1C1B',
-            muted: '#6E6E6A',
-            line: '#E6E6E2',
-            accent: '#2F3E46',
-            accentHover: '#222D33',
-          },
-        },
-      },
-    };
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Threads Stock" />
+  <title>Threads Stock | 投稿案・ルール管理</title>
   <style>
+    :root {
+      --bg: #f6f6f4;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #6e6e73;
+      --border: #e5e5e0;
+      --accent: #1c1c1e;
+      --accent-soft: #ebebea;
+      --ok: #1f7a4c;
+      --ok-bg: #e7f4ec;
+      --warn: #a05a00;
+      --warn-bg: #fdf1e0;
+      --danger: #b3261e;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #F9F9F8;
-      color: #1C1C1B;
-      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 64px;
     }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 246, 244, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
     }
-    ::-webkit-scrollbar-track {
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-sm {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+    .tab {
+      border: none;
       background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #D4D4CE;
-      border-radius: 9999px;
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #B8B8B0;
+    main {
+      max-width: 760px;
+      margin: 14px auto 0;
+      padding: 0 16px;
     }
-    .line-clamp-none {
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .post-text {
       white-space: pre-wrap;
-      word-break: break-word;
+      font-size: 14px;
+      line-height: 1.65;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      background: #fafaf8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .action-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    select, input[type="time"], input[type="text"], textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+    .schedule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .schedule-item:last-child { border-bottom: none; }
+    .schedule-time {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 68px;
+    }
+    .schedule-label { font-size: 13px; color: var(--muted); flex: 1; }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .rule-item:last-child { border-bottom: none; }
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .row-flex input[type="text"] { flex: 1; min-width: 180px; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: 14px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1c1c1e;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .prompt-box {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      background: #fafaf8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .helper {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 4px 0 10px;
     }
   </style>
 </head>
-<body class="min-h-screen font-sans selection:bg-[#2F3E46] selection:text-white">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
-    <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">@</span>
-          <h1 class="text-base font-bold tracking-tight text-ink sm:text-lg">Threads 投稿案ストック</h1>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="top-row">
+        <div>
+          <h1>Threads Stock</h1>
+          <div class="subtitle">投稿案のストック・スケジュール・ルール管理</div>
         </div>
-        <p class="mt-0.5 text-xs text-muted">4:00 / 10:00 / 16:00 の下書きをシンプルに整理・コピー</p>
+        <button class="btn btn-primary" onclick="switchTab('import')">＋ 一括インポート</button>
       </div>
-
-      <div class="flex items-center gap-2">
-        <button
-          id="openImportBtn"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink shadow-sm transition hover:bg-neutral-100 active:scale-95 sm:text-sm"
-        >
-          <svg class="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-          </svg>
-          一括インポート
-        </button>
-        <button
-          id="openAddBtn"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-accentHover active:scale-95 sm:text-sm"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          新規追加
-        </button>
+      <div class="tabs">
+        <button class="tab active" data-tab="list" onclick="switchTab('list')">投稿案一覧</button>
+        <button class="tab" data-tab="schedule" onclick="switchTab('schedule')">スケジュール（5枠）</button>
+        <button class="tab" data-tab="rules" onclick="switchTab('rules')">ルール編集</button>
+        <button class="tab" data-tab="import" onclick="switchTab('import')">一括インポート</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-    <!-- Controls: Search, Status Filter, Sort -->
-    <section class="mb-5 space-y-3">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <!-- Search -->
-        <div class="relative flex-1">
-          <svg
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="1.8"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-          </svg>
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="本文やタグで検索..."
-            class="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-4 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
-          />
-        </div>
-
-        <!-- Sort -->
-        <div class="flex items-center gap-2">
-          <label for="sortSelect" class="sr-only">並び替え</label>
-          <select
-            id="sortSelect"
-            class="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 sm:w-auto"
-          >
-            <option value="newest">新しい順</option>
-            <option value="oldest">古い順</option>
-            <option value="shortest">文字数が少ない順</option>
-            <option value="longest">文字数が多い順</option>
+  <main>
+    <!-- 投稿案一覧 -->
+    <section id="panel-list" class="panel active">
+      <div class="filter-row">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="filter-status" onchange="renderPosts()">
+            <option value="all">すべて表示</option>
+            <option value="draft">未投稿のみ</option>
+            <option value="copied">コピー済のみ</option>
+            <option value="posted">投稿済のみ</option>
           </select>
+          <span id="post-count" class="subtitle"></span>
         </div>
+        <button class="btn btn-sm" onclick="clearPosted()">投稿済を削除</button>
       </div>
-
-      <!-- Status Tabs -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div id="statusTabs" class="flex flex-wrap items-center gap-1.5" role="tablist">
-          <button data-status="all" class="status-tab rounded-full px-3.5 py-1.5 text-xs font-medium transition">
-            すべて <span class="ml-1 opacity-70" id="countAll">0</span>
-          </button>
-          <button data-status="draft" class="status-tab rounded-full px-3.5 py-1.5 text-xs font-medium transition">
-            未投稿 <span class="ml-1 opacity-70" id="countDraft">0</span>
-          </button>
-          <button data-status="copied" class="status-tab rounded-full px-3.5 py-1.5 text-xs font-medium transition">
-            下書きコピー済 <span class="ml-1 opacity-70" id="countCopied">0</span>
-          </button>
-          <button data-status="posted" class="status-tab rounded-full px-3.5 py-1.5 text-xs font-medium transition">
-            投稿済 <span class="ml-1 opacity-70" id="countPosted">0</span>
-          </button>
-        </div>
-
-        <button
-          id="resetFilterBtn"
-          class="hidden text-xs font-medium text-muted underline underline-offset-2 transition hover:text-ink"
-        >
-          絞り込みをクリア
-        </button>
-      </div>
-
-      <!-- Tag Filter Chips -->
-      <div id="tagFilters" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+      <div id="posts-container"></div>
     </section>
 
-    <!-- Posts List -->
-    <section id="postsContainer" class="space-y-4"></section>
+    <!-- スケジュール管理 -->
+    <section id="panel-schedule" class="panel">
+      <div class="card">
+        <h2 class="section-title">自動生成スケジュール（4:00 / 10:00 / 12:00 / 14:00 / 16:00）</h2>
+        <p class="helper">5枠すべてに「丁寧語ベース・テンプレ禁止・一括インポート用整形」の最新ルールが統一されています。</p>
+        <div id="schedule-list"></div>
+        <div class="row-flex">
+          <input type="time" id="new-schedule-time" value="20:00" />
+          <input type="text" id="new-schedule-label" placeholder="ラベル（例：夜枠・振り返り）" />
+          <button class="btn btn-primary" onclick="addSchedule()">枠を追加</button>
+        </div>
+      </div>
+    </section>
 
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden rounded-2xl border border-dashed border-line bg-surface px-6 py-14 text-center">
-      <p class="text-sm font-medium text-ink">該当する投稿案がありません</p>
-      <p class="mt-1 text-xs text-muted">検索条件を変えるか、「新規追加」「一括インポート」から追加してください。</p>
-    </div>
+    <!-- ルール編集 -->
+    <section id="panel-rules" class="panel">
+      <div class="card">
+        <h2 class="section-title">トーン・NG表現ルール</h2>
+        <p class="helper">ここで編集したルールは、下の「最新プロンプト」に自動反映され、1タップでコピーしてGeminiに貼れます。</p>
+        <div id="rules-list"></div>
+        <div class="row-flex">
+          <input type="text" id="new-rule-text" placeholder="追加するルール（例：「〜かもしれません」を減らす）" />
+          <button class="btn btn-primary" onclick="addRule()">ルールを追加</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-meta" style="margin-bottom:4px;">
+          <h2 class="section-title" style="margin:0;">生成された最新プロンプト</h2>
+          <button class="btn btn-primary btn-sm" onclick="copyPrompt()">プロンプトをコピー</button>
+        </div>
+        <div id="prompt-preview" class="prompt-box"></div>
+      </div>
+    </section>
 
-    <!-- Footer Summary -->
-    <footer class="mt-10 flex flex-col items-center justify-between gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row">
-      <p>データはブラウザ内（localStorage）に自動保存されます。</p>
-      <button id="restoreSampleBtn" class="transition hover:text-ink hover:underline">
-        サンプルデータ（5件）を再読み込み
-      </button>
-    </footer>
+    <!-- 一括インポート -->
+    <section id="panel-import" class="panel">
+      <div class="card">
+        <h2 class="section-title">Geminiの出力をまとめて取り込む</h2>
+        <p class="helper">コードブロック（```text ... ```）混じりのテキストや、空行で区切られた複数の投稿案をそのまま貼り付けてください。</p>
+        <textarea id="import-text" placeholder="ここにGeminiが出力した投稿案を貼り付けてください..."></textarea>
+        <div class="row-flex" style="justify-content:flex-end;">
+          <button class="btn" onclick="document.getElementById('import-text').value=''">クリア</button>
+          <button class="btn btn-primary" onclick="importPosts()">カードとして追加</button>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Toast Notification -->
-  <div
-    id="toast"
-    class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full bg-ink px-4 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200"
-  >
-    コピーしました！
-  </div>
+  <div id="toast" class="toast"></div>
 
-  <!-- Add / Edit Modal -->
-  <div
-    id="editModal"
-    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-    aria-modal="true"
-    role="dialog"
-  >
-    <div class="w-full max-w-lg rounded-2xl bg-surface p-5 shadow-xl sm:p-6">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 id="editModalTitle" class="text-base font-bold text-ink">新規投稿案を追加</h2>
-        <button id="closeEditModal" class="rounded-lg p-1.5 text-muted transition hover:bg-neutral-100 hover:text-ink" aria-label="閉じる">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <form id="editForm" class="space-y-4">
-        <input type="hidden" id="editId" />
-
-        <div>
-          <div class="mb-1.5 flex items-center justify-between">
-            <label for="editBody" class="text-xs font-semibold text-ink">本文（プレーンテキスト）</label>
-            <span id="editCharCount" class="text-xs font-medium text-muted">0文字</span>
-          </div>
-          <textarea
-            id="editBody"
-            rows="6"
-            required
-            placeholder="改行をそのまま保持して保存されます。"
-            class="w-full rounded-xl border border-line bg-canvas p-3 text-sm leading-relaxed text-ink placeholder:text-muted/60 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
-          ></textarea>
-          <p class="mt-1 text-[11px] text-muted">目安：30〜120文字（緑色で表示されます）</p>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label for="editTags" class="mb-1.5 block text-xs font-semibold text-ink">タグ（スペース区切り）</label>
-            <input
-              id="editTags"
-              type="text"
-              placeholder="#年末 #ミニマリズム"
-              class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
-            />
-          </div>
-
-          <div>
-            <label for="editStatus" class="mb-1.5 block text-xs font-semibold text-ink">ステータス</label>
-            <select
-              id="editStatus"
-              class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
-            >
-              <option value="draft">未投稿</option>
-              <option value="copied">下書きコピー済</option>
-              <option value="posted">投稿済</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button
-            type="button"
-            id="cancelEditBtn"
-            class="rounded-lg border border-line bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:bg-neutral-100"
-          >
-            キャンセル
-          </button>
-          <button
-            type="submit"
-            class="rounded-lg bg-accent px-5 py-2 text-xs font-medium text-white transition hover:bg-accentHover"
-          >
-            保存する
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Bulk Import Modal -->
-  <div
-    id="importModal"
-    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-    aria-modal="true"
-    role="dialog"
-  >
-    <div class="w-full max-w-xl rounded-2xl bg-surface p-5 shadow-xl sm:p-6">
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold text-ink">一括インポート</h2>
-          <p class="mt-0.5 text-xs text-muted">Geminiの出力（コードブロック混じり・空行区切り）をそのまま貼り付けできます</p>
-        </div>
-        <button id="closeImportModal" class="rounded-lg p-1.5 text-muted transition hover:bg-neutral-100 hover:text-ink" aria-label="閉じる">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <form id="importForm" class="space-y-4">
-        <div>
-          <label for="importText" class="mb-1.5 block text-xs font-semibold text-ink">貼り付けテキスト</label>
-          <textarea
-            id="importText"
-            rows="9"
-            required
-            placeholder="例：&#10;```text&#10;投稿1の本文...&#10;```&#10;&#10;```text&#10;投稿2の本文...&#10;```&#10;&#10;（または、投稿同士を空行で区切って貼り付け）"
-            class="w-full rounded-xl border border-line bg-canvas p-3 text-sm leading-relaxed text-ink placeholder:text-muted/60 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
-          ></textarea>
-        </div>
-
-        <div>
-          <label for="importTags" class="mb-1.5 block text-xs font-semibold text-ink">共通タグを付与（任意・スペース区切り）</label>
-          <input
-            id="importTags"
-            type="text"
-            placeholder="#トレンド #Threads案"
-            class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
-          />
-        </div>
-
-        <div class="flex items-center justify-between pt-2">
-          <span id="importPreviewCount" class="text-xs text-muted">検出予定：0件</span>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              id="cancelImportBtn"
-              class="rounded-lg border border-line bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:bg-neutral-100"
-            >
-              キャンセル
-            </button>
-            <button
-              type="submit"
-              class="rounded-lg bg-accent px-5 py-2 text-xs font-medium text-white transition hover:bg-accentHover"
-            >
-              一覧に追加する
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Application Script -->
   <script>
-    (function () {
-      const STORAGE_KEY = 'en_threads_stock_v1';
+    const STORAGE_KEY = "threads_stock_v2_data";
 
-      const SAMPLE_POSTS = [
+    const DEFAULT_DATA = {
+      schedules: [
+        { id: "s4", time: "04:00", label: "早朝枠（一括インポート用整形・トーン微調整済）", enabled: true },
+        { id: "s10", time: "10:00", label: "午前枠（一括インポート用整形・トーン微調整済）", enabled: true },
+        { id: "s12", time: "12:00", label: "昼枠（一括インポート用整形・トーン微調整済）", enabled: true },
+        { id: "s14", time: "14:00", label: "午後枠（一括インポート用整形・トーン微調整済）", enabled: true },
+        { id: "s16", time: "16:00", label: "夕方枠（一括インポート用整形・トーン微調整済）", enabled: true }
+      ],
+      rules: [
+        "文体は「です・ます」調の丁寧語をベースにする。タメ語（「〜だね！」「〜ない？」「〜よね。」「〜てみて？」等）は使わない。",
+        "「〜てくださいね？」という表現は一切使わない。促すときは「〜てください！」を基本にする。",
+        "過去の投稿にある決まり文句（「〜におる」「実質〇〇」「DMください」「僕もあなたの味方です」「ゲットできました」等）を毎回使い回さない。",
+        "番号付きリスト（①②③）や決め打ちの締め言葉をテンプレ化しない。そのネタに一番合う自然な着地を選ぶ。",
+        "トレンドは季節の一般論だけでなく、直近のニュース・話題・SNSで語られている事象を優先する。",
+        "threads_stock.html にそのまま一括インポートできるよう、各投稿の文字数（30〜120文字）と改行リズムを整えたプレーンテキストのコードブロックで出力する。"
+      ],
+      posts: [
         {
-          id: 'sample-1',
-          body: `もうすぐ年末なのに、SNSを開くと「今年やり残したこと」みたいな投稿ばかり流れてきます。\n正直ちょっと焦りますが、今日できることを淡々とやればそれでいい気もしますね！\nまずは頭の中をごちゃごちゃさせないのが一番です。`,
-          tags: ['#年末', '#SNS疲れ'],
-          status: 'draft',
-          createdAt: Date.now() - 50000,
+          id: "p1",
+          text: "明日はいよいよ冬至ですね。
+1年で一番昼が短い時期は、どうしても気分が落ちやすくなります。
+そんな日は気合いで乗り切ろうとせず、朝に5分だけ外の光を浴びてみてください！
+リズムが整うだけで、1日の軽さがかなり変わります。",
+          status: "draft",
+          createdAt: "2026-12-21"
         },
         {
-          id: 'sample-2',
-          body: `冬の朝って、布団から出るだけで体力の半分くらい削られませんか？\n昔は「気合で起きろ」と思っていましたが、最近は部屋を先に暖めておく仕組みに頼っています。\n根性より環境のほうがよっぽど確実です！`,
-          tags: ['#冬の朝', '#習慣化'],
-          status: 'draft',
-          createdAt: Date.now() - 40000,
-        },
-        {
-          id: 'sample-3',
-          body: `お餅やご馳走が増える時期になると、急に極端なダイエットを始める人を見かけます。\nでも1〜2食でいきなり脂肪がドカッと増えるわけではなく、むくみの影響が大きいことが多いです。\n慌てて食事を抜くより、翌日から普通に戻すほうがずっと楽ですよ。`,
-          tags: ['#正月太り', '#栄養'],
-          status: 'draft',
-          createdAt: Date.now() - 30000,
-        },
-        {
-          id: 'sample-4',
-          body: `年末の大掃除って、部屋をきれいにする以上に「自分が普段何に時間とお金を使っているか」が見えてきます。\n迷うモノはだいたい今年も使わなかったモノです。\nスケジュールも持ち物も、少し余白があるくらいがちょうどいいですね！`,
-          tags: ['#大掃除', '#ミニマリズム'],
-          status: 'draft',
-          createdAt: Date.now() - 20000,
-        },
-        {
-          id: 'sample-5',
-          body: `この時期、忘年会や仕事の追い込みで肩まわりがガチガチになっている人が多いです。\n特別なケアじゃなくても、息をゆっくり吐きながら肩をすっと落とすだけで呼吸が深くなります。\nスマホを見ながらでも、今ちょっと試してみてください！`,
-          tags: ['#肩こり', '#姿勢改善'],
-          status: 'draft',
-          createdAt: Date.now() - 10000,
-        },
-      ];
-
-      // App State
-      let posts = loadPosts();
-      let filterStatus = 'all';
-      let filterTag = null;
-      let searchQuery = '';
-      let sortOrder = 'newest';
-      let toastTimer = null;
-
-      // DOM References
-      const postsContainer = document.getElementById('postsContainer');
-      const emptyState = document.getElementById('emptyState');
-      const searchInput = document.getElementById('searchInput');
-      const sortSelect = document.getElementById('sortSelect');
-      const statusTabs = document.querySelectorAll('.status-tab');
-      const tagFilters = document.getElementById('tagFilters');
-      const resetFilterBtn = document.getElementById('resetFilterBtn');
-      const toastEl = document.getElementById('toast');
-
-      // Counts
-      const countAll = document.getElementById('countAll');
-      const countDraft = document.getElementById('countDraft');
-      const countCopied = document.getElementById('countCopied');
-      const countPosted = document.getElementById('countPosted');
-
-      // Edit Modal
-      const editModal = document.getElementById('editModal');
-      const editModalTitle = document.getElementById('editModalTitle');
-      const editForm = document.getElementById('editForm');
-      const editId = document.getElementById('editId');
-      const editBody = document.getElementById('editBody');
-      const editTags = document.getElementById('editTags');
-      const editStatus = document.getElementById('editStatus');
-      const editCharCount = document.getElementById('editCharCount');
-
-      // Import Modal
-      const importModal = document.getElementById('importModal');
-      const importForm = document.getElementById('importForm');
-      const importText = document.getElementById('importText');
-      const importTags = document.getElementById('importTags');
-      const importPreviewCount = document.getElementById('importPreviewCount');
-
-      // Load & Save
-      function loadPosts() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_POSTS));
-            return [...SAMPLE_POSTS];
-          }
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : [...SAMPLE_POSTS];
-        } catch (err) {
-          console.error('Failed to load posts from localStorage:', err);
-          return [...SAMPLE_POSTS];
+          id: "p2",
+          text: "この時期、忘年会や仕事の追い込みで肩まわりがガチガチになっている人が多いです。
+特別なケアじゃなくても、息をゆっくり吐きながら肩をすっと落とすだけで呼吸が深くなります。
+スマホを見ながらでも、今ちょっと試してみてください！",
+          status: "draft",
+          createdAt: "2026-12-21"
         }
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const parsed = JSON.parse(raw);
+        return {
+          schedules: Array.isArray(parsed.schedules) ? parsed.schedules : DEFAULT_DATA.schedules,
+          rules: Array.isArray(parsed.rules) ? parsed.rules : DEFAULT_DATA.rules,
+          posts: Array.isArray(parsed.posts) ? parsed.posts : DEFAULT_DATA.posts
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
+    }
 
-      function savePosts() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-        } catch (err) {
-          console.error('Failed to save posts:', err);
-          showToast('保存に失敗しました（容量上限など）');
-        }
-      }
+    let state = loadData();
 
-      // Utilities
-      function generateId() {
-        return 'post-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-      }
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
-      function getCharCount(text) {
-        return text.replace(/\r?\n/g, '').length;
-      }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
 
-      function parseTags(raw) {
-        if (!raw || !raw.trim()) return [];
-        return Array.from(
-          new Set(
-            raw
-              .split(/[\s,、]+/)
-              .map((t) => t.trim())
-              .filter(Boolean)
-              .map((t) => (t.startsWith('#') ? t : '#' + t))
-          )
-        );
-      }
-
-      function parseImportText(raw) {
-        if (!raw || !raw.trim()) return [];
-
-        // Check if text contains markdown code blocks (``` ... ```)
-        const codeBlockRegex = /```(?:text|txt|markdown|md)?\s*\n([\s\S]*?)```/gi;
-        const blocks = [];
-        let match;
-        while ((match = codeBlockRegex.exec(raw)) !== null) {
-          const cleaned = match[1].trim();
-          if (cleaned) blocks.push(cleaned);
-        }
-
-        if (blocks.length > 0) {
-          return blocks;
-        }
-
-        // Fallback: split by 1 or more blank lines
-        return raw
-          .split(/\n\s*\n+/)
-          .map((chunk) => chunk.trim())
-          .filter(Boolean);
-      }
-
-      function showToast(message) {
-        toastEl.textContent = message;
-        toastEl.classList.remove('opacity-0', 'translate-y-4');
-        toastEl.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.classList.remove('opacity-100', 'translate-y-0');
-          toastEl.classList.add('opacity-0', 'translate-y-4');
-        }, 2000);
-      }
-
-      function copyToClipboard(text) {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        textarea.setAttribute('readonly', '');
-        document.body.appendChild(textarea);
-        textarea.select();
-        let success = false;
-        try {
-          success = document.execCommand('copy');
-        } catch (err) {
-          console.error('Copy failed:', err);
-        }
-        document.body.removeChild(textarea);
-        return success;
-      }
-
-      function escapeHtml(str) {
-        return str
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function getStatusBadge(status) {
-        switch (status) {
-          case 'copied':
-            return { label: '下書きコピー済', cls: 'bg-amber-50 text-amber-700 border-amber-200/80' };
-          case 'posted':
-            return { label: '投稿済', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/80' };
-          default:
-            return { label: '未投稿', cls: 'bg-neutral-100 text-muted border-line' };
-        }
-      }
-
-      function getCharBadge(count) {
-        if (count >= 30 && count <= 120) {
-          return { text: `${count}文字`, cls: 'text-emerald-700 bg-emerald-50 border-emerald-200/70', title: '30〜120文字の目安内です' };
-        }
-        return { text: `${count}文字`, cls: 'text-amber-700 bg-amber-50 border-amber-200/70', title: '30〜120文字の目安外です' };
-      }
-
-      // Render Functions
-      function render() {
-        updateCounts();
-        renderStatusTabs();
-        renderTagFilters();
-
-        const hasFilter = filterStatus !== 'all' || filterTag !== null || searchQuery.trim() !== '';
-        resetFilterBtn.classList.toggle('hidden', !hasFilter);
-
-        const q = searchQuery.trim().toLowerCase();
-        let filtered = posts.filter((post) => {
-          if (filterStatus !== 'all' && post.status !== filterStatus) return false;
-          if (filterTag && !(post.tags || []).includes(filterTag)) return false;
-          if (q) {
-            const inBody = post.body.toLowerCase().includes(q);
-            const inTags = (post.tags || []).some((t) => t.toLowerCase().includes(q));
-            if (!inBody && !inTags) return false;
-          }
-          return true;
-        });
-
-        filtered.sort((a, b) => {
-          if (sortOrder === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
-          if (sortOrder === 'shortest') return getCharCount(a.body) - getCharCount(b.body);
-          if (sortOrder === 'longest') return getCharCount(b.body) - getCharCount(a.body);
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        });
-
-        if (filtered.length === 0) {
-          postsContainer.innerHTML = '';
-          emptyState.classList.remove('hidden');
-          return;
-        }
-
-        emptyState.classList.add('hidden');
-        postsContainer.innerHTML = filtered
-          .map((post) => {
-            const charCount = getCharCount(post.body);
-            const charBadge = getCharBadge(charCount);
-            const statusBadge = getStatusBadge(post.status);
-            const tagsHtml = (post.tags || [])
-              .map(
-                (t) =>
-                  `<button type="button" data-action="filter-tag" data-tag="${escapeHtml(t)}" class="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-muted transition hover:bg-neutral-200 hover:text-ink">${escapeHtml(t)}</button>`
-              )
-              .join('');
-
-            return `
-              <article class="group rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:border-[#D2D2CC] sm:p-5">
-                <!-- Card Header -->
-                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusBadge.cls}">
-                      ${statusBadge.label}
-                    </span>
-                    <span title="${charBadge.title}" class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${charBadge.cls}">
-                      ${charBadge.text}
-                    </span>
-                    ${tagsHtml}
-                  </div>
-
-                  <!-- Actions Menu (Edit / Delete) -->
-                  <div class="flex items-center gap-1">
-                    <button
-                      type="button"
-                      data-action="edit"
-                      data-id="${escapeHtml(post.id)}"
-                      class="rounded-lg p-1.5 text-muted transition hover:bg-neutral-100 hover:text-ink"
-                      title="編集"
-                      aria-label="編集"
-                    >
-                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-                      </svg>
-                    </button>
-                    <button
-                      type="button"
-                      data-action="delete"
-                      data-id="${escapeHtml(post.id)}"
-                      class="rounded-lg p-1.5 text-muted transition hover:bg-red-50 hover:text-red-600"
-                      title="削除"
-                      aria-label="削除"
-                    >
-                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Plaintext Body -->
-                <div class="mb-4 rounded-xl bg-canvas px-4 py-3.5 text-[15px] leading-[1.7] text-ink line-clamp-none">${escapeHtml(post.body)}</div>
-
-                <!-- Card Footer Actions -->
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      data-action="toggle-posted"
-                      data-id="${escapeHtml(post.id)}"
-                      class="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-muted transition hover:bg-neutral-100 hover:text-ink"
-                    >
-                      ${post.status === 'posted' ? '未投稿に戻す' : '投稿済にする'}
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-action="copy"
-                    data-id="${escapeHtml(post.id)}"
-                    class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-accentHover active:scale-95"
-                  >
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    ${post.status === 'copied' ? 'もう一度コピー' : 'コピー'}
-                  </button>
-                </div>
-              </article>
-            `;
-          })
-          .join('');
-      }
-
-      function updateCounts() {
-        countAll.textContent = posts.length;
-        countDraft.textContent = posts.filter((p) => p.status === 'draft').length;
-        countCopied.textContent = posts.filter((p) => p.status === 'copied').length;
-        countPosted.textContent = posts.filter((p) => p.status === 'posted').length;
-      }
-
-      function renderStatusTabs() {
-        statusTabs.forEach((tab) => {
-          const isActive = tab.dataset.status === filterStatus;
-          if (isActive) {
-            tab.className = 'status-tab rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition';
-          } else {
-            tab.className = 'status-tab rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition hover:border-[#D0D0CA] hover:text-ink';
-          }
-        });
-      }
-
-      function renderTagFilters() {
-        const allTags = Array.from(new Set(posts.flatMap((p) => p.tags || [])));
-        if (allTags.length === 0) {
-          tagFilters.innerHTML = '';
-          return;
-        }
-        tagFilters.innerHTML = allTags
-          .map((tag) => {
-            const active = filterTag === tag;
-            return `<button
-              type="button"
-              data-tag="${escapeHtml(tag)}"
-              class="tag-chip rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-                active
-                  ? 'bg-ink text-white'
-                  : 'bg-neutral-200/60 text-muted hover:bg-neutral-200 hover:text-ink'
-              }"
-            >${escapeHtml(tag)}</button>`;
-          })
-          .join('');
-
-        tagFilters.querySelectorAll('.tag-chip').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const t = btn.dataset.tag;
-            filterTag = filterTag === t ? null : t;
-            render();
-          });
-        });
-      }
-
-      // Modal Helpers
-      function openEditModal(post = null) {
-        if (post) {
-          editModalTitle.textContent = '投稿案を編集';
-          editId.value = post.id;
-          editBody.value = post.body;
-          editTags.value = (post.tags || []).join(' ');
-          editStatus.value = post.status;
-        } else {
-          editModalTitle.textContent = '新規投稿案を追加';
-          editId.value = '';
-          editBody.value = '';
-          editTags.value = '';
-          editStatus.value = 'draft';
-        }
-        updateEditCharCount();
-        editModal.classList.remove('hidden');
-        editModal.classList.add('flex');
-        editBody.focus();
-      }
-
-      function closeEditModal() {
-        editModal.classList.add('hidden');
-        editModal.classList.remove('flex');
-      }
-
-      function updateEditCharCount() {
-        const c = getCharCount(editBody.value);
-        editCharCount.textContent = `${c}文字`;
-        editCharCount.className =
-          c >= 30 && c <= 120
-            ? 'text-xs font-medium text-emerald-700'
-            : 'text-xs font-medium text-amber-700';
-      }
-
-      function openImportModal() {
-        importText.value = '';
-        importTags.value = '';
-        importPreviewCount.textContent = '検出予定：0件';
-        importModal.classList.remove('hidden');
-        importModal.classList.add('flex');
-        importText.focus();
-      }
-
-      function closeImportModal() {
-        importModal.classList.add('hidden');
-        importModal.classList.remove('flex');
-      }
-
-      // Event Listeners
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        render();
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === name);
       });
-
-      sortSelect.addEventListener('change', (e) => {
-        sortOrder = e.target.value;
-        render();
+      document.querySelectorAll(".panel").forEach(p => {
+        p.classList.toggle("active", p.id === "panel-" + name);
       });
+      if (name === "rules") renderPrompt();
+    }
 
-      statusTabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          filterStatus = tab.dataset.status;
-          render();
-        });
-      });
+    function countChars(str) {
+      return [...str.replace(/
+/g, "")].length;
+    }
 
-      resetFilterBtn.addEventListener('click', () => {
-        filterStatus = 'all';
-        filterTag = null;
-        searchQuery = '';
-        searchInput.value = '';
-        render();
-      });
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
 
-      document.getElementById('openAddBtn').addEventListener('click', () => openEditModal(null));
-      document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
-      document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
-      editBody.addEventListener('input', updateEditCharCount);
+    function renderPosts() {
+      const filter = document.getElementById("filter-status").value;
+      const container = document.getElementById("posts-container");
+      const items = state.posts.filter(p => filter === "all" || p.status === filter);
+      document.getElementById("post-count").textContent = `${items.length}件`;
 
-      editForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const body = editBody.value.trim();
-        if (!body) return;
-        const tags = parseTags(editTags.value);
-        const status = editStatus.value;
-        const id = editId.value;
+      if (!items.length) {
+        container.innerHTML = `<div class="empty">該当する投稿案はありません。「一括インポート」から追加できます。</div>`;
+        return;
+      }
 
-        if (id) {
-          posts = posts.map((p) => (p.id === id ? { ...p, body, tags, status } : p));
-          showToast('投稿案を更新しました');
-        } else {
-          posts.unshift({
-            id: generateId(),
-            body,
-            tags,
-            status,
-            createdAt: Date.now(),
-          });
-          showToast('新規投稿案を追加しました');
-        }
+      const statusLabel = { draft: "未投稿", copied: "下書きコピー済", posted: "投稿済" };
+      container.innerHTML = items.map(p => {
+        const len = countChars(p.text);
+        const lenClass = (len >= 30 && len <= 120) ? "badge-ok" : "badge-warn";
+        const lenNote = (len >= 30 && len <= 120) ? `${len}文字（適正）` : `${len}文字（目安外）`;
+        return `
+          <div class="card">
+            <div class="card-meta">
+              <div class="badges">
+                <span class="badge ${lenClass}">${lenNote}</span>
+                <span class="badge">${statusLabel[p.status] || "未投稿"}</span>
+              </div>
+              <span class="subtitle">${escapeHtml(p.createdAt || "")}</span>
+            </div>
+            <div class="post-text">${escapeHtml(p.text)}</div>
+            <div class="card-actions">
+              <div class="action-group">
+                <button class="btn btn-primary btn-sm" onclick="copyPost('${p.id}')">コピー</button>
+                <button class="btn btn-sm" onclick="setStatus('${p.id}', 'posted')">投稿済にする</button>
+              </div>
+              <button class="btn btn-sm" style="color:var(--danger);" onclick="deletePost('${p.id}')">削除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
-        savePosts();
-        closeEditModal();
-        render();
-      });
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        return true;
+      }
+    }
 
-      document.getElementById('openImportBtn').addEventListener('click', openImportModal);
-      document.getElementById('closeImportModal').addEventListener('click', closeImportModal);
-      document.getElementById('cancelImportBtn').addEventListener('click', closeImportModal);
+    async function copyPost(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (!post) return;
+      await copyText(post.text);
+      if (post.status === "draft") {
+        post.status = "copied";
+        saveData();
+        renderPosts();
+      }
+      showToast("コピーしました");
+    }
 
-      importText.addEventListener('input', () => {
-        const items = parseImportText(importText.value);
-        importPreviewCount.textContent = `検出予定：${items.length}件`;
-      });
+    function setStatus(id, status) {
+      const post = state.posts.find(p => p.id === id);
+      if (!post) return;
+      post.status = post.status === status ? "draft" : status;
+      saveData();
+      renderPosts();
+    }
 
-      importForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const items = parseImportText(importText.value);
-        if (items.length === 0) {
-          showToast('追加できるテキストが見つかりませんでした');
-          return;
-        }
-        const commonTags = parseTags(importTags.value);
-        const now = Date.now();
-        const newPosts = items.map((body, idx) => ({
-          id: generateId() + '-' + idx,
-          body,
-          tags: commonTags,
-          status: 'draft',
-          createdAt: now + (items.length - idx),
-        }));
+    function deletePost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      saveData();
+      renderPosts();
+      showToast("削除しました");
+    }
 
-        posts = [...newPosts, ...posts];
-        savePosts();
-        closeImportModal();
-        render();
-        showToast(`${newPosts.length}件の投稿案をインポートしました！`);
-      });
+    function clearPosted() {
+      const before = state.posts.length;
+      state.posts = state.posts.filter(p => p.status !== "posted");
+      saveData();
+      renderPosts();
+      showToast(`${before - state.posts.length}件削除しました`);
+    }
 
-      // Delegated Card Actions
-      postsContainer.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        const action = btn.dataset.action;
+    function importPosts() {
+      const raw = document.getElementById("import-text").value.trim();
+      if (!raw) {
+        showToast("テキストを貼り付けてください");
+        return;
+      }
 
-        if (action === 'filter-tag') {
-          const t = btn.dataset.tag;
-          filterTag = filterTag === t ? null : t;
-          render();
-          return;
-        }
+      let chunks = [];
+      const codeBlockRegex = /```(?:text|plaintext)?\s*([\s\S]*?)```/gi;
+      let match;
+      while ((match = codeBlockRegex.exec(raw)) !== null) {
+        const cleaned = match[1].trim();
+        if (cleaned) chunks.push(cleaned);
+      }
 
-        const id = btn.dataset.id;
-        const target = posts.find((p) => p.id === id);
-        if (!target) return;
+      if (!chunks.length) {
+        chunks = raw.split(/
+\s*
++/).map(s => s.trim()).filter(Boolean);
+      }
 
-        if (action === 'copy') {
-          const ok = copyToClipboard(target.body);
-          if (ok) {
-            if (target.status === 'draft') {
-              posts = posts.map((p) => (p.id === id ? { ...p, status: 'copied' } : p));
-              savePosts();
-              render();
-            }
-            showToast('コピーしました！Threadsに貼り付けてください');
-          } else {
-            showToast('コピーに失敗しました');
-          }
-        } else if (action === 'toggle-posted') {
-          const nextStatus = target.status === 'posted' ? 'draft' : 'posted';
-          posts = posts.map((p) => (p.id === id ? { ...p, status: nextStatus } : p));
-          savePosts();
-          render();
-          showToast(nextStatus === 'posted' ? '投稿済みにしました' : '未投稿に戻しました');
-        } else if (action === 'edit') {
-          openEditModal(target);
-        } else if (action === 'delete') {
-          posts = posts.filter((p) => p.id !== id);
-          savePosts();
-          render();
-          showToast('投稿案を削除しました');
-        }
-      });
+      const today = new Date().toISOString().slice(0, 10);
+      const added = chunks.map((text, idx) => ({
+        id: "p_" + Date.now() + "_" + idx,
+        text,
+        status: "draft",
+        createdAt: today
+      }));
 
-      // Restore Samples
-      document.getElementById('restoreSampleBtn').addEventListener('click', () => {
-        const existingIds = new Set(posts.map((p) => p.id));
-        const toAdd = SAMPLE_POSTS.filter((s) => !existingIds.has(s.id));
-        if (toAdd.length === 0) {
-          showToast('サンプルデータはすでに含まれています');
-          return;
-        }
-        posts = [...posts, ...toAdd];
-        savePosts();
-        render();
-        showToast(`${toAdd.length}件のサンプルを復元しました`);
-      });
+      state.posts = [...added, ...state.posts];
+      saveData();
+      document.getElementById("import-text").value = "";
+      renderPosts();
+      switchTab("list");
+      showToast(`${added.length}件を追加しました`);
+    }
 
-      // Close modals on backdrop click or Escape
-      [editModal, importModal].forEach((modal) => {
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-          }
-        });
-      });
+    function renderSchedules() {
+      const list = document.getElementById("schedule-list");
+      const sorted = [...state.schedules].sort((a, b) => a.time.localeCompare(b.time));
+      list.innerHTML = sorted.map(s => `
+        <div class="schedule-item">
+          <div class="schedule-time">${escapeHtml(s.time)}</div>
+          <div class="schedule-label">${escapeHtml(s.label)}</div>
+          <label class="toggle">
+            <input type="checkbox" ${s.enabled ? "checked" : ""} onchange="toggleSchedule('${s.id}')" />
+            ${s.enabled ? "有効" : "停止"}
+          </label>
+          <button class="btn btn-sm" style="color:var(--danger);" onclick="deleteSchedule('${s.id}')">削除</button>
+        </div>
+      `).join("");
+    }
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeEditModal();
-          closeImportModal();
-        }
-      });
+    function addSchedule() {
+      const time = document.getElementById("new-schedule-time").value;
+      const label = document.getElementById("new-schedule-label").value.trim() || "カスタム枠（一括インポート用整形・トーン微調整済）";
+      if (!time) return;
+      state.schedules.push({ id: "s_" + Date.now(), time, label, enabled: true });
+      document.getElementById("new-schedule-label").value = "";
+      saveData();
+      renderSchedules();
+      showToast(`${time}枠を追加しました`);
+    }
 
-      // Initial Render
-      render();
-    })();
+    function toggleSchedule(id) {
+      const s = state.schedules.find(x => x.id === id);
+      if (!s) return;
+      s.enabled = !s.enabled;
+      saveData();
+      renderSchedules();
+    }
+
+    function deleteSchedule(id) {
+      state.schedules = state.schedules.filter(x => x.id !== id);
+      saveData();
+      renderSchedules();
+    }
+
+    function renderRules() {
+      const list = document.getElementById("rules-list");
+      list.innerHTML = state.rules.map((r, i) => `
+        <div class="rule-item">
+          <span>・${escapeHtml(r)}</span>
+          <button class="btn btn-sm" style="color:var(--danger); flex-shrink:0;" onclick="deleteRule(${i})">削除</button>
+        </div>
+      `).join("");
+      renderPrompt();
+    }
+
+    function addRule() {
+      const input = document.getElementById("new-rule-text");
+      const val = input.value.trim();
+      if (!val) return;
+      state.rules.push(val);
+      input.value = "";
+      saveData();
+      renderRules();
+      showToast("ルールを追加しました");
+    }
+
+    function deleteRule(idx) {
+      state.rules.splice(idx, 1);
+      saveData();
+      renderRules();
+    }
+
+    function buildPromptText() {
+      const times = [...state.schedules].filter(s => s.enabled).sort((a, b) => a.time.localeCompare(b.time)).map(s => s.time).join(" / ");
+      const rulesText = state.rules.map(r => `・${r}`).join("
+");
+      return `【実行スケジュール】
+毎日 ${times}
+
+過去12時間以内の日本国内のトレンドワード・時事ネタを10個収集し、まず「トレンドワード10個」を箇条書きで提示する。その後、私の経験や価値観（パーソナルトレーナー・えん、ミニマリズム、引き算の思考、筋トレ・フィジーク、料理、1対1の論理的かつ温かい指導、デジタルデトックス、広島市での活動）と自然に絡めたThreads向け短文投稿（30〜120文字）を20個作成する。
+
+【重要ルール：丁寧語ベース＆テンプレ禁止】
+${rulesText}
+
+【出力形式】
+・出力冒頭に「threads_stock.html 一括インポート用（コピペ可）」と明記する。
+・各投稿は1件ごとにプレーンテキストのコードブロックで出力する。`;
+    }
+
+    function renderPrompt() {
+      document.getElementById("prompt-preview").textContent = buildPromptText();
+    }
+
+    async function copyPrompt() {
+      await copyText(buildPromptText());
+      showToast("最新プロンプトをコピーしました");
+    }
+
+    renderPosts();
+    renderSchedules();
+    renderRules();
   </script>
 </body>
 </html>
