@@ -38,6 +38,7 @@
       z-index: 20;
       background: rgba(246, 246, 244, 0.92);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 16px 12px;
     }
@@ -273,6 +274,7 @@
   </style>
 </head>
 <body>
+  <!-- Sticky Header -->
   <header>
     <div class="header-inner">
       <div class="top-row">
@@ -362,6 +364,7 @@
   <script>
     const STORAGE_KEY = "threads_stock_v2_data";
 
+    // 初期データ
     const DEFAULT_DATA = {
       schedules: [
         { id: "s4", time: "04:00", label: "早朝枠（一括インポート用整形・トーン微調整済）", enabled: true },
@@ -381,24 +384,20 @@
       posts: [
         {
           id: "p1",
-          text: "明日はいよいよ冬至ですね。
-1年で一番昼が短い時期は、どうしても気分が落ちやすくなります。
-そんな日は気合いで乗り切ろうとせず、朝に5分だけ外の光を浴びてみてください！
-リズムが整うだけで、1日の軽さがかなり変わります。",
+          text: "明日はいよいよ冬至ですね。\n1年で一番昼が短い時期は、どうしても気分が落ちやすくなります。\nそんな日は気合いで乗り切ろうとせず、朝に5分だけ外の光を浴びてみてください！\nリズムが整うだけで、1日の軽さがかなり変わります。",
           status: "draft",
           createdAt: "2026-12-21"
         },
         {
           id: "p2",
-          text: "この時期、忘年会や仕事の追い込みで肩まわりがガチガチになっている人が多いです。
-特別なケアじゃなくても、息をゆっくり吐きながら肩をすっと落とすだけで呼吸が深くなります。
-スマホを見ながらでも、今ちょっと試してみてください！",
+          text: "この時期、忘年会や仕事の追い込みで肩まわりがガチガチになっている人が多いです。\n特別なケアじゃなくても、息をゆっくり吐きながら肩をすっと落とすだけで呼吸が深くなります。\nスマホを見ながらでも、今ちょっと試してみてください！",
           status: "draft",
           createdAt: "2026-12-21"
         }
       ]
     };
 
+    // データ読み込み
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -416,10 +415,16 @@
 
     let state = loadData();
 
+    // データ保存
     function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("保存に失敗しました");
+      }
     }
 
+    // トースト通知
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -428,6 +433,7 @@
       window.__toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
 
+    // タブ切り替え
     function switchTab(name) {
       document.querySelectorAll(".tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === name);
@@ -438,17 +444,19 @@
       if (name === "rules") renderPrompt();
     }
 
+    // 改行を除いた文字数カウント
     function countChars(str) {
-      return [...str.replace(/
-/g, "")].length;
+      return [...str.replace(/\r?\n/g, "")].length;
     }
 
+    // HTMLエスケープ
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, s => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[s]));
     }
 
+    // 投稿案一覧の描画
     function renderPosts() {
       const filter = document.getElementById("filter-status").value;
       const container = document.getElementById("posts-container");
@@ -465,6 +473,7 @@
         const len = countChars(p.text);
         const lenClass = (len >= 30 && len <= 120) ? "badge-ok" : "badge-warn";
         const lenNote = (len >= 30 && len <= 120) ? `${len}文字（適正）` : `${len}文字（目安外）`;
+        const postedBtnLabel = p.status === "posted" ? "未投稿に戻す" : "投稿済にする";
         return `
           <div class="card">
             <div class="card-meta">
@@ -478,7 +487,7 @@
             <div class="card-actions">
               <div class="action-group">
                 <button class="btn btn-primary btn-sm" onclick="copyPost('${p.id}')">コピー</button>
-                <button class="btn btn-sm" onclick="setStatus('${p.id}', 'posted')">投稿済にする</button>
+                <button class="btn btn-sm" onclick="setStatus('${p.id}', 'posted')">${postedBtnLabel}</button>
               </div>
               <button class="btn btn-sm" style="color:var(--danger);" onclick="deletePost('${p.id}')">削除</button>
             </div>
@@ -487,21 +496,25 @@
       }).join("");
     }
 
-    async function copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch (e) {
+    // クリップボードコピー（iFrame対応フォールバック付き）
+    function copyText(text) {
+      return new Promise((resolve) => {
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.style.position = "fixed";
         ta.style.opacity = "0";
+        ta.setAttribute("readonly", "");
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand("copy");
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
         document.body.removeChild(ta);
-        return true;
-      }
+        resolve(ok);
+      });
     }
 
     async function copyPost(id) {
@@ -539,6 +552,7 @@
       showToast(`${before - state.posts.length}件削除しました`);
     }
 
+    // 一括インポート処理
     function importPosts() {
       const raw = document.getElementById("import-text").value.trim();
       if (!raw) {
@@ -555,9 +569,7 @@
       }
 
       if (!chunks.length) {
-        chunks = raw.split(/
-\s*
-+/).map(s => s.trim()).filter(Boolean);
+        chunks = raw.split(/\r?\n\s*\r?\n+/).map(s => s.trim()).filter(Boolean);
       }
 
       const today = new Date().toISOString().slice(0, 10);
@@ -576,6 +588,7 @@
       showToast(`${added.length}件を追加しました`);
     }
 
+    // スケジュール管理
     function renderSchedules() {
       const list = document.getElementById("schedule-list");
       const sorted = [...state.schedules].sort((a, b) => a.time.localeCompare(b.time));
@@ -617,6 +630,7 @@
       renderSchedules();
     }
 
+    // ルール編集
     function renderRules() {
       const list = document.getElementById("rules-list");
       list.innerHTML = state.rules.map((r, i) => `
@@ -645,21 +659,15 @@
       renderRules();
     }
 
+    // プロンプト自動生成
     function buildPromptText() {
-      const times = [...state.schedules].filter(s => s.enabled).sort((a, b) => a.time.localeCompare(b.time)).map(s => s.time).join(" / ");
-      const rulesText = state.rules.map(r => `・${r}`).join("
-");
-      return `【実行スケジュール】
-毎日 ${times}
-
-過去12時間以内の日本国内のトレンドワード・時事ネタを10個収集し、まず「トレンドワード10個」を箇条書きで提示する。その後、私の経験や価値観（パーソナルトレーナー・えん、ミニマリズム、引き算の思考、筋トレ・フィジーク、料理、1対1の論理的かつ温かい指導、デジタルデトックス、広島市での活動）と自然に絡めたThreads向け短文投稿（30〜120文字）を20個作成する。
-
-【重要ルール：丁寧語ベース＆テンプレ禁止】
-${rulesText}
-
-【出力形式】
-・出力冒頭に「threads_stock.html 一括インポート用（コピペ可）」と明記する。
-・各投稿は1件ごとにプレーンテキストのコードブロックで出力する。`;
+      const times = [...state.schedules]
+        .filter(s => s.enabled)
+        .sort((a, b) => a.time.localeCompare(b.time))
+        .map(s => s.time)
+        .join(" / ");
+      const rulesText = state.rules.map(r => `・${r}`).join("\n");
+      return `【実行スケジュール】\n毎日 ${times}\n\n過去12時間以内の日本国内のトレンドワード・時事ネタを10個収集し、まず「トレンドワード10個」を箇条書きで提示する。その後、私の経験や価値観（パーソナルトレーナー・えん、ミニマリズム、引き算の思考、筋トレ・フィジーク、料理、1対1の論理的かつ温かい指導、デジタルデトックス、広島市での活動）と自然に絡めたThreads向け短文投稿（30〜120文字）を20個作成する。\n\n【重要ルール：丁寧語ベース＆テンプレ禁止】\n${rulesText}\n\n【出力形式】\n・出力冒頭に「threads_stock.html 一括インポート用（コピペ可）」と明記する。\n・各投稿は1件ごとにプレーンテキストのコードブロックで出力する。`;
     }
 
     function renderPrompt() {
@@ -671,6 +679,7 @@ ${rulesText}
       showToast("最新プロンプトをコピーしました");
     }
 
+    // 初期描画
     renderPosts();
     renderSchedules();
     renderRules();
